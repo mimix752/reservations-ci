@@ -14,7 +14,10 @@ pipeline {
                 success {
                     recordCoverage(
                         tools: [[parser: 'JACOCO', pattern: 'target/site/jacoco/jacoco.xml']],
-                        sourceDirectories: [[path: 'src/main/java']]
+                        sourceDirectories: [[path: 'src/main/java']],
+                        qualityGates: [
+                            [threshold: 50.0, metric: 'LINE', baseline: 'PROJECT', criticality: 'UNSTABLE']
+                        ]
                     )
                 }
             }
