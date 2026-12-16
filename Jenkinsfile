@@ -1,20 +1,16 @@
 pipeline {
     agent any
-
-    options {
-        skipDefaultCheckout()
-    }
-
+    options { skipDefaultCheckout() }
     stages {
         stage('Checkout') {
-            steps {
-                checkout scm
-            }
+            steps { checkout scm }
         }
-
         stage('Vérification Maven') {
-            steps {
-                sh 'mvn -B clean verify'
+            steps { sh 'mvn -B clean verify' }
+            post {
+                always {
+                    junit testResults: 'target/surefire-reports/TEST-*.xml', allowEmptyResults: true
+                }
             }
         }
     }
