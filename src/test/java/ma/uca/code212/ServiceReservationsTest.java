@@ -63,7 +63,6 @@ class ServiceReservationsTest {
             service.reserver("CAM-01", " ", debut, debut.plusHours(1)));
     }
 
-    /*
     @Test
     void listerParMaterielExclutLesAutresMateriels() {
         var camera = service.reserver("CAM-01", "Equipe A", debut, debut.plusHours(1));
@@ -83,5 +82,4 @@ class ServiceReservationsTest {
     void listerParMaterielRefuseUnMaterielInconnu() {
         assertThrows(IllegalArgumentException.class, () -> service.listerParMateriel("INCONNU"));
     }
-    */
 }
