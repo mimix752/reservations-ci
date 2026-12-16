@@ -16,7 +16,8 @@ pipeline {
                         tools: [[parser: 'JACOCO', pattern: 'target/site/jacoco/jacoco.xml']],
                         sourceDirectories: [[path: 'src/main/java']],
                         qualityGates: [
-                            [threshold: 50.0, metric: 'LINE', baseline: 'PROJECT', criticality: 'UNSTABLE']
+                            [threshold: 40.0, metric: 'LINE',   baseline: 'PROJECT', criticality: 'UNSTABLE'],
+                            [threshold: 60.0, metric: 'BRANCH', baseline: 'PROJECT', criticality: 'UNSTABLE']
                         ]
                     )
                 }
