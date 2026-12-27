@@ -33,11 +33,36 @@ pipeline {
                         }
                     }
         }
+        stage('Archivage du JAR') {
+            steps {
+                sh 'sha256sum target/reservations-1.0.0.jar'
+                archiveArtifacts artifacts: 'target/reservations-1.0.0.jar', fingerprint: true
+                stash name: 'jar', includes: 'target/reservations-1.0.0.jar'
+            }
+        }
+        stage('Approbation') {
+            when {
+                beforeInput true
+                branch 'main'
+            }
+            options { timeout(time: 5, unit: 'MINUTES') }
+            input { message 'Livrer ce JAR ?' }
+            steps { echo 'Livraison approuvée' }
+        }
         stage('Livraison') {
-                    steps {
-                        echo 'Livraison (démonstration) : la Quality Gate est passée, le JAR peut être livré.'
-                        archiveArtifacts artifacts: 'target/*.jar', fingerprint: true
-                    }
+            when { branch 'main' }
+            steps {
+                dir('livraison') {
+                    unstash 'jar'
+                    sh 'sha256sum target/reservations-1.0.0.jar'
+                    sh 'java -jar target/reservations-1.0.0.jar 8085 > app.log 2>&1 & echo $! > app.pid'
+                    sh 'curl -i --fail --retry 10 --retry-delay 1 --retry-connrefused http://127.0.0.1:8085/health'
+                    sh 'curl -s http://127.0.0.1:8085/health | grep -x ok'
+                }
+            }
+            post {
+                always { sh 'kill $(cat livraison/app.pid)' }
+            }
         }
     }
 }
